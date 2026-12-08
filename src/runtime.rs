@@ -224,8 +224,9 @@ where
     /// Initialize the runtime and run the event processing loop.
     ///
     /// - Uses the MvuLogic::init function to create and enqueue initial side effects.
-    /// - Reduces the initial Model provided at construction to Props via MvuLogic::view.
+    /// - Reduces the Model returned from MvuLogic::init via MvuLogic::view.
     /// - Renders the initial Props.
+    /// - Spawns the initial side effects.
     /// - Processes events from the channel in a loop.
     ///
     /// This is an async function that runs the event loop. You can spawn it on your
@@ -236,9 +237,11 @@ where
     pub async fn run(mut self) {
         let (init_model, init_effect) = self.logic.init(self.model.clone());
 
+        self.model = init_model;
+
         let initial_props = {
             let emitter = &self.emitter;
-            self.logic.view(&init_model, emitter)
+            self.logic.view(&self.model, emitter)
         };
 
         self.renderer.render(initial_props);
@@ -508,7 +511,13 @@ where
     pub fn run(mut self) -> TestMvuDriver<Event, Model, Props, Logic, Render, Spawn> {
         let (init_model, init_effect) = self.runtime.logic.init(self.runtime.model.clone());
 
-        let initial_props = { self.runtime.logic.view(&init_model, &self.runtime.emitter) };
+        self.runtime.model = init_model;
+
+        let initial_props = {
+            self.runtime
+                .logic
+                .view(&self.runtime.model, &self.runtime.emitter)
+        };
 
         self.runtime.renderer.render(initial_props);
 
