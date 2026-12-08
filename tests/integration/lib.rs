@@ -16,6 +16,7 @@ pub(crate) struct IntegrationTestStubbing {
     mock_initial_effects_dependency: MockInitialEffectsDependency,
     mock_effects_dependency: MockEffectsDependency,
     event_buffer_capacity: Option<usize>,
+    init_count_offset: i32,
 }
 
 pub(crate) type TestDriver = TestMvuDriver<
@@ -65,6 +66,11 @@ impl IntegrationTestStubbing {
         self
     }
 
+    pub(crate) fn given_init_increases_count_by(mut self, offset: i32) -> Self {
+        self.init_count_offset = offset;
+        self
+    }
+
     pub(crate) fn given_a_noop_on_increment_side_effect(mut self) -> Self {
         self.mock_effects_dependency
             .expect_on_increment_side_effect()
@@ -90,6 +96,7 @@ impl IntegrationTestStubbing {
         let mock_effects_arc = Arc::new(Mutex::new(self.mock_effects_dependency));
 
         let logic = TestLogic {
+            init_count_offset: self.init_count_offset,
             initial_effects: Box::new(ArcMutexWrapper(mock_initial_effects_arc.clone())),
             effects: Box::new(ArcMutexWrapper(mock_effects_arc.clone())),
         };
@@ -129,5 +136,6 @@ pub(crate) fn build_integration_test() -> IntegrationTestStubbing {
         mock_initial_effects_dependency: MockInitialEffectsDependency::new(),
         mock_effects_dependency: MockEffectsDependency::new(),
         event_buffer_capacity: None,
+        init_count_offset: 0,
     }
 }

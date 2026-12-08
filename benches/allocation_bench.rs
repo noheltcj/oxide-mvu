@@ -89,11 +89,8 @@ impl AllocationReport {
         );
         println!("  Net allocations:  {}", self.net_allocations());
         println!("  Net heap usage:   {} bytes", self.net_bytes());
-        if self.allocation_count > 0 {
-            println!(
-                "  Avg alloc size:   {} bytes",
-                self.allocated_bytes / self.allocation_count
-            );
+        if let Some(avg_alloc_size) = self.allocated_bytes.checked_div(self.allocation_count) {
+            println!("  Avg alloc size:   {} bytes", avg_alloc_size);
         }
     }
 }

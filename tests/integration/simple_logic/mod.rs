@@ -18,6 +18,8 @@ pub(crate) struct TestProps {
 }
 
 pub(crate) struct TestLogic {
+    /// Amount added to the model's count by `init`.
+    pub(crate) init_count_offset: i32,
     pub(crate) initial_effects: Box<dyn InitialEffectsDependency + Send>,
     pub(crate) effects: Box<dyn EffectsDependency + Send>,
 }
@@ -35,7 +37,10 @@ pub(crate) trait EffectsDependency {
 impl MvuLogic<TestEvent, TestModel, TestProps> for TestLogic {
     fn init(&self, model: TestModel) -> (TestModel, Effect<TestEvent>) {
         let effect = self.initial_effects.on_init();
-        (model, effect)
+        let initialized_model = TestModel {
+            count: model.count + self.init_count_offset,
+        };
+        (initialized_model, effect)
     }
 
     fn update(&self, event: TestEvent, model: &TestModel) -> (TestModel, Effect<TestEvent>) {
